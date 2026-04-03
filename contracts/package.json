@@ -1,0 +1,23 @@
+{
+  "name": "goat-rwa-contracts",
+  "version": "1.0.0",
+  "description": "Real Estate RWA NFT Staking System - Smart Contracts",
+  "scripts": {
+    "compile": "node ./node_modules/hardhat/internal/cli/bootstrap.js compile",
+    "test": "node ./node_modules/hardhat/internal/cli/bootstrap.js test",
+    "node": "node ./node_modules/hardhat/internal/cli/bootstrap.js node",
+    "deploy:localhost": "node ./node_modules/hardhat/internal/cli/bootstrap.js run scripts/deploy.ts --network localhost",
+    "deploy:sepolia": "node ./node_modules/hardhat/internal/cli/bootstrap.js run scripts/deploy.ts --network sepolia",
+    "deploy:minimal:sepolia": "node ./node_modules/hardhat/internal/cli/bootstrap.js run scripts/deploy-minimal.ts --network sepolia",
+    "deploy:minimal:localhost": "node ./node_modules/hardhat/internal/cli/bootstrap.js run scripts/deploy-minimal.ts --network localhost",
+    "verify:sepolia": "node ./node_modules/hardhat/internal/cli/bootstrap.js run scripts/verify.ts --network sepolia",
+    "verify": "node ./node_modules/hardhat/internal/cli/bootstrap.js verify --network sepolia",
+    "clean-install": "powershell -ExecutionPolicy Bypass -File ./scripts/clean-install.ps1"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.1.0",
+    "dotenv": "^16.4.7",
+    "hardhat": "2.28.6"
+  }
+}

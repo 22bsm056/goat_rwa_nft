@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* not_a_hotel–inspired: blue highlight, neutral ink/mist */
+    --background: 0 0% 100%;
+    --foreground: 228 9% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 228 9% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 228 9% 11%;
+    --primary: 211 99% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 9% 98%;
+    --secondary-foreground: 228 9% 11%;
+    --muted: 240 9% 98%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 211 99% 45%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 211 99% 45%;
+    --chart-1: 211 99% 45%;
+    --chart-2: 220 9% 46%;
+    --chart-3: 220 13% 80%;
+    --chart-4: 211 70% 55%;
+    --chart-5: 228 9% 25%;
+    --radius: 0.25rem;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 228 9% 11%;
+    --sidebar-primary: 211 99% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 9% 98%;
+    --sidebar-accent-foreground: 228 9% 11%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 211 99% 45%;
+    --nah-ink: 228 9% 11%;
+    --nah-mist: 240 20% 98%;
+    --nah-line: 220 13% 91%;
+  }
+  .dark {
+    --background: 228 9% 7%;
+    --foreground: 0 0% 98%;
+    --card: 228 9% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 228 9% 10%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 211 99% 52%;
+    --primary-foreground: 228 9% 7%;
+    --secondary: 228 9% 14%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 228 9% 14%;
+    --muted-foreground: 220 9% 65%;
+    --accent: 211 99% 52%;
+    --accent-foreground: 228 9% 7%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 228 9% 18%;
+    --input: 228 9% 18%;
+    --ring: 211 99% 52%;
+    --chart-1: 211 99% 52%;
+    --chart-2: 220 9% 65%;
+    --chart-3: 220 13% 45%;
+    --chart-4: 211 70% 55%;
+    --chart-5: 0 0% 90%;
+    --sidebar-background: 228 9% 7%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 211 99% 52%;
+    --sidebar-primary-foreground: 228 9% 7%;
+    --sidebar-accent: 228 9% 14%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 228 9% 18%;
+    --sidebar-ring: 211 99% 52%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-noto-sans-jp), "Hiragino Sans", Meiryo, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-feature-settings: "palt";
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    @apply bg-foreground text-background;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .font-display {
+    font-family: var(--font-display), var(--font-noto-sans-jp), sans-serif;
+  }
+  .font-manuka {
+    font-family: var(--font-manuka), sans-serif;
+  }
+  .nah-section-label {
+    font-family: var(--font-display), var(--font-noto-sans-jp), sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: hsl(var(--primary));
+  }
+  .animate-reveal {
+    animation: reveal 1.5s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+  }
+  .animate-fade-in-up {
+    animation: fade-in-up 1s ease-out forwards;
+  }
+  @keyframes reveal {
+    0% { clip-path: inset(100% 0 0 0); }
+    100% { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes fade-in-up {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .nah-hero-shadow {
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
+  }
+  /* Legacy aliases — same tokens as primary */
+  .crowd-ticker {
+    background-color: #000;
+  }
+  .crowd-hero {
+    background-color: hsl(var(--foreground));
+  }
+  .crowd-section-label {
+    @apply nah-section-label;
+  }
+  .crowd-red-line::after {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 2px;
+    background-color: hsl(var(--primary));
+    margin: 14px auto 0;
+  }
+  .crowd-red-line-left::after {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 2px;
+    background-color: hsl(var(--primary));
+    margin: 14px 0 0;
+  }
+}

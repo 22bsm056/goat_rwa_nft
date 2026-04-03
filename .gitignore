@@ -1,0 +1,57 @@
+# ── Dependencies ──────────────────────────────────────────
+node_modules/
+
+# ── Next.js ────────────────────────────────────────────────
+.next/
+out/
+.turbo/
+.vercel/
+
+# ── Package manager (this repo uses npm) ──
+pnpm-lock.yaml
+
+# ── TypeScript ────────────────────────────────────────────
+*.tsbuildinfo
+next-env.d.ts
+
+# ── Environment & secrets (never commit) ───────────────────
+.env*
+!.env.example
+!contracts/.env.example
+contracts/.env
+
+*.pem
+*.p12
+.secrets/
+
+# ── Logs ──────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── OS / editor ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# ── Hardhat (contracts/) ──────────────────────────────────
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+contracts/coverage/
+contracts/coverage.json
+
+# ── Prisma generated (if used) ────────────────────────────
+/lib/generated/prisma
+
+# ── Local SQLite (legacy / dev — do not commit) ─────────────
+*.db
+*.db-journal
+dev.db
+
+# ── Accidental local outputs (do not commit) ────────────────
+**/compile_output.txt
+**/test_output.txt

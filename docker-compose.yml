@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: goat
+      POSTGRES_PASSWORD: goat
+      POSTGRES_DB: goat_rwa
+    ports:
+      - "5432:5432"
+    volumes:
+      - goat_rwa_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goat -d goat_rwa"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://goat:goat@postgres:5432/goat_rwa?schema=public
+    command: ["npx","prisma","migrate","deploy"]
+
+  web:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://goat:goat@postgres:5432/goat_rwa?schema=public
+      REDIS_URL: redis://redis:6379
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: change-me
+      # Bootstrap first admin (set once, then turn off)
+      ALLOW_BOOTSTRAP_ADMIN: "true"
+      ADMIN_BOOTSTRAP_EMAIL: admin@example.com
+      ADMIN_BOOTSTRAP_PASSWORD: change-me
+
+      # Indexer config (fill with Sepolia staging values)
+      CHAIN_ID: "11155111"
+      INDEXER_RPC_URL: ""
+      INDEXER_MARKETPLACE_ADDRESS: ""
+      INDEXER_DIVIDEND_VAULT_ADDRESS: ""
+      INDEXER_RWA_NFT_ADDRESS: ""
+      INDEXER_START_BLOCK: "0"
+
+  worker:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://goat:goat@postgres:5432/goat_rwa?schema=public
+      REDIS_URL: redis://redis:6379
+      CHAIN_ID: "11155111"
+      INDEXER_RPC_URL: ""
+      INDEXER_MARKETPLACE_ADDRESS: ""
+      INDEXER_DIVIDEND_VAULT_ADDRESS: ""
+      INDEXER_RWA_NFT_ADDRESS: ""
+      INDEXER_START_BLOCK: "0"
+    command: ["npm","run","worker:queue"]
+
+  scheduler:
+    build: .
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      INDEXER_REPEAT_MS: "30000"
+      RECONCILE_REPEAT_MS: "300000"
+    command: ["npm","run","worker:schedule"]
+
+volumes:
+  goat_rwa_pg:
+

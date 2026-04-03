@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String        @id @default(cuid())
+  walletAddress   String?       @unique
+  email           String?       @unique
+  passwordHash    String?
+  role            String        @default("INVESTOR")
+  kycStatus       String        @default("PENDING")
+  sbtTokenId      String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  sessions        WalletSession[]
+
+  // Auth.js / NextAuth
+  accounts        Account[]
+  authSessions    Session[]
+}
+
+model WalletSession {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  address     String
+  connectedAt DateTime @default(now())
+  userAgent   String?
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Auth.js / NextAuth models (Prisma adapter)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Property {
+  id                String          @id @default(cuid())
+  chainPropertyId   Int?            @unique
+  parentProjectId   String?
+  parent            Property?       @relation("Phases", fields: [parentProjectId], references: [id])
+  phases            Property[]      @relation("Phases")
+  name              String
+  type              String
+  location          String
+  totalValuationUsd Float
+  nftTotalSupply    Int
+  yieldTargetPct    Float?
+  imageUrl          String?
+  metadataCid       String?
+  status            String          @default("DRAFT")
+  currentSupplySold Int             @default(0)
+  totalVolumeUsdt   Float           @default(0)
+  monthlyReturnPct  Float?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  documents         Document[]
+  oracleDrafts      OracleDraft[]
+  expenses          Expense[]
+}
+
+model OracleDraft {
+  id             String   @id @default(cuid())
+  propertyId     String
+  property       Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  localCurrency  String   @default("UZS")
+  localAmount    Float
+  usdManagement  Float
+  usdSaas        Float
+  usdTax         Float
+  netUsd         Float
+  periodLabel    String?
+  status         String   @default("DRAFT")
+  txStatus       String?
+  /// On-chain epoch id from DividendVault after submitRevenueData (1-based per property).
+  onChainEpochId Int?
+  /// Snapshot block recorded with the epoch (matches RevenueSubmitted).
+  submitSnapshotBlock Int?
+  /// Tx hash of submitRevenueData(propertyId, amount).
+  submitTxHash   String?
+  /// Tx hash of depositDividend(propertyId, epochId) once funded.
+  depositTxHash  String?
+  confirmedAt    DateTime?
+  createdAt      DateTime @default(now())
+}
+
+model Document {
+  id          String    @id @default(cuid())
+  propertyId  String?
+  property    Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  label       String
+  cid         String
+  gatewayUrl  String?
+  mimeType    String?
+  createdAt   DateTime  @default(now())
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  category    String
+  amountUsd   Float
+  status      String   @default("PENDING_APPROVAL")
+  note        String?
+  createdAt   DateTime @default(now())
+}
+
+model ProtocolSettings {
+  id               Int      @id @default(1)
+  managementFeePct Float    @default(10)
+  saasFeePct       Float    @default(5)
+  taxRatePct       Float    @default(0)
+  treasuryAddress  String?
+  updatedAt        DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  address   String
+  action    String
+  txHash    String?
+  meta      String?
+  createdAt DateTime @default(now())
+}
+
+model DividendRecord {
+  id         String   @id @default(cuid())
+  propertyId String
+  chainId    Int
+  month      String
+  amountUsd  Float
+  createdAt  DateTime @default(now())
+}
+
+model FailedTxAlert {
+  id        String   @id @default(cuid())
+  kind      String
+  payload   String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+}
+
+model ChainCursor {
+  id          String   @id @default(cuid())
+  chainId     Int
+  contractKey String
+  nextBlock   Int
+  updatedAt   DateTime @updatedAt
+
+  @@unique([chainId, contractKey])
+}
+
+model ChainEvent {
+  id          String   @id @default(cuid())
+  chainId     Int
+  txHash      String
+  logIndex    Int
+  blockNumber Int
+  kind        String
+  address     String
+  payload     String
+  createdAt   DateTime @default(now())
+
+  @@unique([chainId, txHash, logIndex])
+  @@index([chainId, blockNumber])
+}
+
+model IntegrityAlert {
+  id        String   @id @default(cuid())
+  chainId   Int
+  kind      String
+  status    String   @default("OPEN")
+  payload   String
+  createdAt DateTime @default(now())
+}
